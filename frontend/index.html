@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>AI Career Roadmap Agent | Naeem Ullah</title>
+<meta name="description" content="AI-powered career guidance system with personalized learning roadmaps"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>tailwind.config={theme:{extend:{colors:{brand:{50:'#eef2ff',100:'#e0e7ff',500:'#6366f1',600:'#4f46e5',700:'#4338ca'},surface:{0:'#0a0a0f',1:'#12121a',2:'#1a1a2e',3:'#242438'},success:'#10b981',warning:'#f59e0b',danger:'#ef4444'}}}}</script>
+<style>
+*{box-sizing:border-box}body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#0a0a0f;margin:0;-webkit-font-smoothing:antialiased}
+@keyframes fadeIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes pop{0%{transform:scale(0.8);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.animate-pulse{animation:pulse 2s ease-in-out infinite}
+.fade-in{animation:fadeIn .5s ease both}.fade-in-1{animation:fadeIn .5s ease .1s both;opacity:0}.fade-in-2{animation:fadeIn .5s ease .2s both;opacity:0}.fade-in-3{animation:fadeIn .5s ease .3s both;opacity:0}
+.gradient-text{background:linear-gradient(135deg,#6366f1 0%,#8b5cf6 50%,#ec4899 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.btn-primary{background:linear-gradient(135deg,#6366f1,#4f46e5);box-shadow:0 4px 24px rgba(99,102,241,.3);transition:all .2s;border:none;cursor:pointer;color:#fff;font-weight:600}
+.btn-primary:hover{box-shadow:0 8px 32px rgba(99,102,241,.5);transform:translateY(-1px)}.btn-primary:active{transform:translateY(0)}.btn-primary:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.btn-ghost{background:transparent;border:1px solid #2d2d3d;color:#94a3b8;transition:all .2s;cursor:pointer}.btn-ghost:hover{border-color:#6366f1;color:#fff;background:rgba(99,102,241,.05)}
+.card{background:#12121a;border:1px solid #1e1e2e;border-radius:12px;transition:all .25s}.card:hover{border-color:rgba(99,102,241,.3);box-shadow:0 8px 32px rgba(0,0,0,.3)}
+.glass{background:rgba(18,18,26,.9);backdrop-filter:blur(16px);border:1px solid rgba(30,30,46,.8)}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.25;animation:float 8s ease-in-out infinite;pointer-events:none}
+.spinner{width:40px;height:40px;border:3px solid #1e1e2e;border-top-color:#6366f1;border-radius:50%;animation:spin .8s linear infinite}
+.progress-fill{transition:width .6s cubic-bezier(.4,0,.2,1)}
+.input-field{background:#1a1a2e;border:1px solid #2d2d3d;color:#fff;border-radius:10px;padding:12px 16px;width:100%;outline:none;transition:border-color .2s;font-size:14px}
+.input-field:focus{border-color:#6366f1;box-shadow:0 0 0 3px rgba(99,102,241,.1)}
+.tab-active{background:linear-gradient(135deg,#6366f1,#4f46e5);color:#fff;box-shadow:0 2px 12px rgba(99,102,241,.3)}
+.tab-inactive{color:#64748b;background:transparent}.tab-inactive:hover{color:#fff;background:rgba(255,255,255,.03)}
+.career-card:hover,.level-card:hover{transform:translateY(-2px);border-color:#6366f1!important}
+a{text-decoration:none;color:inherit}
+.tooltip{position:relative}.tooltip:hover::after{content:attr(data-tip);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:#1e1e2e;color:#fff;padding:4px 8px;border-radius:6px;font-size:11px;white-space:nowrap;margin-bottom:4px}
+@media(max-width:640px){.mobile-stack{flex-direction:column!important}.mobile-full{width:100%!important}.mobile-hide{display:none!important}.mobile-text-sm{font-size:12px!important}}
+</style>
+</head>
+<body class="min-h-screen text-white"><div id="app"></div>
+<script>
+// ============ CONFIG & STATE ============
+const CAREERS = ['AI','Web Development','Data Science','Cybersecurity','Cloud Computing','Mobile Development','Blockchain','Game Development'];
+const GOALS = ['Get a Job','Start Freelancing','Build a Startup','Learn New Skills','Career Switch'];
+const T = {
+  en:{title:"AI Career Roadmap Agent",subtitle:"Your intelligent career companion powered by AI",madeBy:"Made by Naeem Ullah",interest:"Career Interest",level:"Experience Level",goal:"Career Goal",generate:"Generate Roadmap",loading:"Building your personalized roadmap...",roadmap:"Roadmap",resources:"Resources",projects:"Projects",interview:"Interview",weekly:"Weekly Plan",salary:"Salary",career:"Overview",login:"Sign In",signup:"Create Account",welcome:"Welcome back",logout:"Sign Out",dashboard:"My Roadmaps",newRoadmap:"New Roadmap",download:"Export PDF",progress:"Progress",complete:"complete",skills:"skills done",name:"Full Name",email:"Email Address",password:"Password",quiz:"Skill Assessment",resume:"AI Resume"},
+  ur:{title:"اے آئی کیریئر روڈ میپ",subtitle:"آپ کا ذاتی اے آئی کیریئر مینٹور",madeBy:"نعیم اللہ",interest:"دلچسپی",level:"سطح",goal:"ہدف",generate:"روڈ میپ بنائیں",loading:"آپ کا روڈ میپ بن رہا ہے...",roadmap:"روڈ میپ",resources:"وسائل",projects:"پروجیکٹس",interview:"انٹرویو",weekly:"ہفتہ وار",salary:"تنخواہ",career:"جائزہ",login:"لاگ ان",signup:"اکاؤنٹ بنائیں",welcome:"خوش آمدید",logout:"لاگ آؤٹ",dashboard:"میرے روڈ میپس",newRoadmap:"نیا روڈ میپ",download:"پی ڈی ایف",progress:"پیشرفت",complete:"مکمل",skills:"مہارتیں",name:"نام",email:"ای میل",password:"پاسورڈ",quiz:"کوئز",resume:"ریزیومے"}
+};
+let lang = localStorage.getItem('lang')||'en';
+const t = k => T[lang]?.[k]||T.en[k]||k;
+
+let state = {
+  page: 'auth', tab: 0, loading: false, loadStep: 0, error: '',
+  form: {interest:'AI',level:'beginner',goal:'Get a Job'},
+  authMode: 'login', roadmap: null, quiz: null, quizIdx: 0, quizScore: 0, quizAnswers: [],
+  resume: null, weekIdx: 0
+};
+let user = JSON.parse(localStorage.getItem('user')||'null');
+if(user) state.page = 'dashboard';
+
+// ============ STORAGE ============
+const Storage = {
+  saveRoadmap(d){const e={...d,savedAt:new Date().toISOString(),id:Date.now(),userId:user?.email};const a=JSON.parse(localStorage.getItem('roadmaps')||'[]');a.unshift(e);localStorage.setItem('roadmaps',JSON.stringify(a));return e},
+  getRoadmaps(){return JSON.parse(localStorage.getItem('roadmaps')||'[]').filter(r=>r.userId===user?.email)},
+  deleteRoadmap(id){let a=JSON.parse(localStorage.getItem('roadmaps')||'[]');localStorage.setItem('roadmaps',JSON.stringify(a.filter(r=>r.id!==id)))},
+  saveProgress(id,v){const k=`prog_${user?.email}`;const p=JSON.parse(localStorage.getItem(k)||'{}');p[id]=v;localStorage.setItem(k,JSON.stringify(p))},
+  getProgress(){return JSON.parse(localStorage.getItem(`prog_${user?.email}`)||'{}')},
+  getSkills(rm){if(!rm?.roadmap?.phases)return[];let s=[];rm.roadmap.phases.forEach((p,i)=>(p.skills||[]).forEach((sk,j)=>s.push({id:`${i}_${j}`,name:sk})));return s},
+  getCompletionPct(rm){const sk=this.getSkills(rm);if(!sk.length)return 0;const p=this.getProgress();return Math.round(sk.filter(s=>p[s.id]).length/sk.length*100)}
+};
+// ============ PDF EXPORT (Professional Report) ============
+function exportPDF(){const{jsPDF}=window.jspdf;const doc=new jsPDF();const p=state.roadmap?.user_profile||{};let y=20;
+const addPage=()=>{doc.addPage();y=20};
+const checkPage=(need=20)=>{if(y>270-need)addPage()};
+// Cover section
+doc.setFillColor(10,10,15);doc.rect(0,0,210,40,'F');
+doc.setFontSize(24);doc.setTextColor(99,102,241);doc.text('AI Career Roadmap',20,28);
+doc.setFontSize(10);doc.setTextColor(150);doc.text(`${p.interest} Career Path`,20,36);
+y=50;
+doc.setFontSize(10);doc.setTextColor(60);
+doc.text(`Prepared for: ${user?.name||'Student'}`,20,y);y+=6;
+doc.text(`Date: ${new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}`,20,y);y+=6;
+doc.text(`Interest: ${p.interest} | Level: ${p.level} | Goal: ${p.goal}`,20,y);y+=6;
+doc.setDrawColor(99,102,241);doc.setLineWidth(0.5);doc.line(20,y+2,190,y+2);y+=12;
+// Roadmap
+doc.setFontSize(14);doc.setTextColor(30);doc.text('Learning Roadmap',20,y);y+=10;
+(state.roadmap?.roadmap?.phases||[]).forEach(ph=>{checkPage(30);
+doc.setFontSize(11);doc.setTextColor(99,102,241);doc.text(`Phase ${ph.phase}: ${ph.title}`,20,y);
+doc.setFontSize(9);doc.setTextColor(130);doc.text(ph.duration,170,y);y+=6;
+doc.setFontSize(9);doc.setTextColor(60);
+(ph.skills||[]).forEach(sk=>{doc.text(`  •  ${sk}`,24,y);y+=5;checkPage()});
+doc.setTextColor(80);doc.text(`  → ${ph.milestone}`,24,y);y+=10});
+// Resources
+checkPage(20);doc.setFontSize(14);doc.setTextColor(30);doc.text('Recommended Resources',20,y);y+=10;
+(state.roadmap?.resources?.free_resources||[]).forEach(r=>{checkPage();doc.setFontSize(9);doc.setTextColor(60);doc.text(`•  ${r.name}`,24,y);doc.setTextColor(130);doc.text(`${r.platform} | ${r.duration}`,130,y);y+=5.5});
+(state.roadmap?.resources?.certifications||[]).forEach(c=>{checkPage();doc.setFontSize(9);doc.setTextColor(60);doc.text(`•  ${c.name} (${c.provider})`,24,y);doc.setTextColor(c.cost==='Free'?[16,185,129]:[245,158,11]);doc.text(c.cost,170,y);y+=5.5});
+// Projects
+checkPage(20);y+=6;doc.setFontSize(14);doc.setTextColor(30);doc.text('Portfolio Projects',20,y);y+=10;
+(state.roadmap?.projects?.projects||[]).forEach(pr=>{checkPage(15);doc.setFontSize(10);doc.setTextColor(50);doc.text(`${pr.title}`,24,y);doc.setFontSize(8);doc.setTextColor(130);doc.text(`[${pr.level}] ${pr.estimated_time}`,140,y);y+=5;doc.setFontSize(8);doc.setTextColor(100);const desc=(pr.description||'').substring(0,90);doc.text(desc,28,y);y+=8});
+// Footer on all pages
+const pgs=doc.internal.getNumberOfPages();for(let i=1;i<=pgs;i++){doc.setPage(i);doc.setDrawColor(200);doc.setLineWidth(0.2);doc.line(20,282,190,282);doc.setFontSize(7);doc.setTextColor(150);doc.text('AI Career Roadmap Agent | Made by Naeem Ullah | Kirothon 2025',20,287);doc.text(`Page ${i} of ${pgs}`,175,287)}
+doc.save(`Career_Roadmap_${p.interest}.pdf`)}
+
+// ============ RENDER ENGINE ============
+function render(){
+  const app=document.getElementById('app');
+  switch(state.page){
+    case 'auth': app.innerHTML=viewAuth();break;
+    case 'loading': app.innerHTML=viewLoading();break;
+    case 'quiz': app.innerHTML=nav()+viewQuiz();break;
+    case 'resume': app.innerHTML=nav()+viewResume();break;
+    case 'dashboard': app.innerHTML=nav()+viewDashboard();break;
+    case 'form': app.innerHTML=nav()+viewForm();break;
+    case 'results': app.innerHTML=nav()+viewResults();break;
+    default: app.innerHTML=nav()+viewDashboard();
+  }
+  bind();
+}
+// ============ NAVBAR ============
+function nav(){return `<nav class="glass sticky top-0 z-50 px-4 md:px-6 py-3">
+<div class="max-w-6xl mx-auto flex justify-between items-center">
+<div class="flex items-center gap-4 md:gap-6">
+  <span class="font-bold text-sm md:text-base gradient-text cursor-pointer" data-nav="dashboard">🧠 CareerAI</span>
+  <span class="text-xs md:text-sm text-slate-400 cursor-pointer hover:text-white transition" data-nav="dashboard">${t('dashboard')}</span>
+  <span class="text-xs md:text-sm text-slate-400 cursor-pointer hover:text-white transition" data-nav="form">+ ${t('newRoadmap')}</span>
+</div>
+<div class="flex items-center gap-2 md:gap-3">
+  <button data-action="lang" class="text-xs px-2.5 py-1 rounded-md btn-ghost">${lang==='en'?'اردو':'EN'}</button>
+  <span class="text-xs text-slate-300 mobile-hide">${user?.name?.split(' ')[0]}</span>
+  <button data-action="logout" class="text-xs px-2.5 py-1 rounded-md border border-red-500/30 text-red-400 hover:bg-red-500/10 transition cursor-pointer">${t('logout')}</button>
+</div></div></nav>`}
+
+// ============ AUTH VIEW ============
+function viewAuth(){return `<div class="min-h-screen flex items-center justify-center p-4 relative overflow-hidden">
+<div class="orb" style="width:500px;height:500px;background:#6366f1;top:-15%;left:-10%"></div>
+<div class="orb" style="width:350px;height:350px;background:#8b5cf6;bottom:-10%;right:-8%;animation-delay:2s"></div>
+<div class="orb" style="width:250px;height:250px;background:#ec4899;top:50%;right:30%;animation-delay:4s"></div>
+
+<div class="relative z-10 w-full max-w-sm">
+  <div class="text-center mb-7 fade-in">
+    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-brand-500/30 text-brand-500 text-xs mb-4">
+      <span class="w-1.5 h-1.5 rounded-full bg-brand-500 animate-pulse"></span>
+      AI-Powered Career Guidance
+    </div>
+    <h1 class="text-3xl md:text-4xl font-bold gradient-text mb-2 leading-tight">${t('title')}</h1>
+    <p class="text-slate-400 text-sm">${t('subtitle')}</p>
+  </div>
+
+  <div class="card p-6 fade-in-1" style="background:linear-gradient(180deg,#12121a 0%,#0f0f17 100%)">
+    <div class="flex rounded-lg overflow-hidden border border-slate-700/50 mb-5 p-1 bg-surface-2">
+      <button data-auth="login" class="flex-1 py-2 text-xs font-medium rounded transition ${state.authMode==='login'?'bg-brand-600 text-white shadow-lg':'text-slate-400 hover:text-white'}">${t('login')}</button>
+      <button data-auth="signup" class="flex-1 py-2 text-xs font-medium rounded transition ${state.authMode==='signup'?'bg-brand-600 text-white shadow-lg':'text-slate-400 hover:text-white'}">${t('signup')}</button>
+    </div>
+    ${state.authMode==='signup'?`<div class="mb-3"><label class="text-slate-400 text-[11px] block mb-1.5 font-medium">${t('name')}</label><input id="aName" class="input-field" placeholder="Naeem Ullah"/></div>`:''}
+    <div class="mb-3"><label class="text-slate-400 text-[11px] block mb-1.5 font-medium">${t('email')}</label><input id="aEmail" type="email" class="input-field" placeholder="you@email.com" autocomplete="email"/></div>
+    <div class="mb-4"><label class="text-slate-400 text-[11px] block mb-1.5 font-medium">${t('password')}</label><input id="aPass" type="password" class="input-field" placeholder="••••••••" autocomplete="${state.authMode==='login'?'current-password':'new-password'}"/></div>
+    <p id="aErr" class="text-red-400 text-xs text-center mb-3 hidden p-2 rounded-lg bg-red-500/5 border border-red-500/20"></p>
+    <button id="authSubmit" class="w-full btn-primary py-3 rounded-xl text-sm">${state.authMode==='login'?'Sign In →':'Create Account →'}</button>
+  </div>
+
+  <!-- Feature Pills -->
+  <div class="flex justify-center gap-3 mt-5 flex-wrap fade-in-2">
+    <span class="text-[10px] text-slate-500">✨ 7 AI Agents</span>
+    <span class="text-[10px] text-slate-500">📄 PDF Export</span>
+    <span class="text-[10px] text-slate-500">🌐 EN/اردو</span>
+  </div>
+
+  <p class="text-center text-slate-600 text-[10px] mt-5">Made by Naeem Ullah ⚡ Kirothon 2025</p>
+</div></div>`}
+// ============ LOADING VIEW ============
+function viewLoading(){const steps=['Analyzing your profile','Generating career roadmap','Finding learning resources','Curating project ideas','Preparing interview questions','Researching salary data','Building weekly study plan'];
+const icons=['👤','🗺️','📚','💻','🎯','💰','📅'];
+return `<div class="min-h-screen flex flex-col items-center justify-center p-6 relative">
+<div class="orb" style="width:300px;height:300px;background:#6366f1;top:20%;left:10%"></div>
+<div class="relative z-10 w-full max-w-sm">
+<div class="card p-8 text-center">
+<div class="spinner mx-auto mb-5"></div>
+<h2 class="text-base font-semibold text-white mb-1">Building Your Career Roadmap</h2>
+<p class="text-slate-400 text-xs mb-6">7 AI agents are working together (~20 seconds)</p>
+<div class="space-y-2.5 text-left">${steps.map((s,i)=>`<div class="flex items-center gap-3 p-2 rounded-lg transition-all ${i<=state.loadStep?'bg-brand-500/5 border border-brand-500/10':'border border-transparent'}" style="opacity:${i<=state.loadStep?1:.35}">
+<span class="text-sm w-5 text-center">${i<state.loadStep?'✅':i===state.loadStep?icons[i]:'○'}</span>
+<span class="text-xs ${i<=state.loadStep?'text-white':'text-slate-500'}">${s}${i===state.loadStep?' ...':''}</span>
+</div>`).join('')}</div>
+</div>
+<p class="text-center text-slate-500 text-[10px] mt-4">${t('madeBy')} ⚡ Kirothon 2025</p>
+</div></div>`}
+
+// ============ DASHBOARD VIEW ============
+function viewDashboard(){const rms=Storage.getRoadmaps();
+// Calculate stats
+const totalSkills=rms.reduce((sum,r)=>sum+Storage.getSkills(r).length,0);
+const prog=Storage.getProgress();
+const completedSkills=Object.values(prog).filter(v=>v).length;
+const avgProg=rms.length?Math.round(rms.reduce((s,r)=>s+Storage.getCompletionPct(r),0)/rms.length):0;
+
+return `<div class="max-w-5xl mx-auto p-4 md:p-6 fade-in">
+<!-- Welcome Header -->
+<div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-6">
+  <div>
+    <h1 class="text-2xl md:text-3xl font-bold text-white">Hello, ${user?.name?.split(' ')[0]} 👋</h1>
+    <p class="text-slate-400 text-sm mt-1">Track your career journey and continue learning</p>
+  </div>
+  <div class="flex gap-2 flex-wrap">
+    <button data-action="resume" class="btn-ghost px-3.5 py-2 rounded-lg text-xs">📝 ${t('resume')}</button>
+    <button data-nav="form" class="btn-primary px-4 py-2 rounded-lg text-xs">+ ${t('newRoadmap')}</button>
+  </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="grid grid-cols-3 gap-3 md:gap-4 mb-6 fade-in-1">
+  <div class="card p-4 md:p-5">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background:linear-gradient(135deg,#6366f120,#6366f110);border:1px solid #6366f130"><span class="text-lg">🗺️</span></div>
+      <div><p class="text-[10px] text-slate-400 uppercase tracking-wide">Roadmaps</p><p class="text-xl md:text-2xl font-bold text-white mt-0.5">${rms.length}</p></div>
+    </div>
+  </div>
+  <div class="card p-4 md:p-5">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background:linear-gradient(135deg,#10b98120,#10b98110);border:1px solid #10b98130"><span class="text-lg">✅</span></div>
+      <div><p class="text-[10px] text-slate-400 uppercase tracking-wide">Skills Done</p><p class="text-xl md:text-2xl font-bold text-white mt-0.5">${completedSkills}<span class="text-xs text-slate-500 font-normal">/${totalSkills||0}</span></p></div>
+    </div>
+  </div>
+  <div class="card p-4 md:p-5">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-lg flex items-center justify-center" style="background:linear-gradient(135deg,#f59e0b20,#f59e0b10);border:1px solid #f59e0b30"><span class="text-lg">📈</span></div>
+      <div><p class="text-[10px] text-slate-400 uppercase tracking-wide">Avg Progress</p><p class="text-xl md:text-2xl font-bold text-white mt-0.5">${avgProg}%</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- Roadmaps List -->
+<div class="mb-3 flex items-center justify-between fade-in-2">
+  <h2 class="text-sm font-semibold text-white">Your Roadmaps</h2>
+  ${rms.length>0?`<span class="text-xs text-slate-500">${rms.length} total</span>`:''}
+</div>
+${rms.length===0?`<div class="card p-12 text-center fade-in-2">
+  <div class="w-20 h-20 mx-auto mb-4 rounded-full flex items-center justify-center" style="background:linear-gradient(135deg,#6366f120,#8b5cf620)"><span class="text-3xl">🚀</span></div>
+  <h3 class="text-base font-semibold text-white mb-1">Ready to start your journey?</h3>
+  <p class="text-slate-400 text-xs mb-5 max-w-xs mx-auto">Generate your first AI-powered career roadmap in seconds. Personalized for your goals and skill level.</p>
+  <button data-nav="form" class="btn-primary px-6 py-2.5 rounded-xl text-xs">${t('generate')} →</button>
+</div>`:
+`<div class="grid gap-3 fade-in-2">${rms.map(r=>{const pct=Storage.getCompletionPct(r);const bc=pct<30?'#ef4444':pct<60?'#f59e0b':'#10b981';const ico={'AI':'🤖','Web Development':'🌐','Data Science':'📊','Cybersecurity':'🔒','Cloud Computing':'☁️','Mobile Development':'📱','Blockchain':'⛓️','Game Development':'🎮'}[r.user_profile?.interest]||'🎯';
+return `<div class="card p-4 md:p-5">
+<div class="flex flex-col sm:flex-row justify-between gap-3">
+  <div class="flex items-start gap-3 flex-1 min-w-0">
+    <div class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0" style="background:linear-gradient(135deg,#6366f115,#8b5cf615);border:1px solid #6366f125"><span class="text-xl">${ico}</span></div>
+    <div class="min-w-0 flex-1">
+      <div class="flex gap-1.5 mb-1.5 flex-wrap">
+        <span class="px-2 py-0.5 rounded text-[10px] font-medium" style="background:rgba(99,102,241,.1);color:#a5b4fc">${r.user_profile?.interest||''}</span>
+        <span class="px-2 py-0.5 rounded text-[10px] capitalize" style="background:rgba(139,92,246,.1);color:#c4b5fd">${r.user_profile?.level||''}</span>
+        <span class="px-2 py-0.5 rounded text-[10px]" style="background:rgba(16,185,129,.1);color:#6ee7b7">${r.user_profile?.goal||''}</span>
+      </div>
+      <div class="flex items-center gap-2.5">
+        <div class="flex-1 max-w-[200px] h-1.5 rounded-full bg-slate-800"><div class="h-1.5 rounded-full progress-fill" style="width:${pct}%;background:${bc}"></div></div>
+        <span class="text-[11px] font-medium" style="color:${bc}">${pct}%</span>
+        <span class="text-[10px] text-slate-500">• ${new Date(r.savedAt).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span>
+      </div>
+    </div>
+  </div>
+  <div class="flex gap-2 shrink-0">
+    <button data-view='${r.id}' class="btn-primary px-4 py-2 rounded-lg text-xs">View</button>
+    <button data-del="${r.id}" class="text-xs px-2.5 py-2 rounded-lg border border-red-500/20 text-red-400 hover:bg-red-500/10 transition cursor-pointer">✕</button>
+  </div>
+</div>
+</div>`}).join('')}</div>`}
+<footer class="text-center mt-12 pt-5 border-t border-slate-800/50">
+  <p class="gradient-text text-xs font-semibold">Built with ❤️ by Naeem Ullah</p>
+  <p class="text-slate-600 text-[10px] mt-1">Kirothon 2025 • Powered by Groq AI + LLaMA 3.3</p>
+</footer></div>`}
+// ============ FORM VIEW ============
+function viewForm(){
+const careerData=[
+  {v:'AI',i:'🤖',d:'Machine Learning'},
+  {v:'Web Development',i:'🌐',d:'Full Stack'},
+  {v:'Data Science',i:'📊',d:'Analytics'},
+  {v:'Cybersecurity',i:'🔒',d:'Security'},
+  {v:'Cloud Computing',i:'☁️',d:'DevOps'},
+  {v:'Mobile Development',i:'📱',d:'iOS/Android'},
+  {v:'Blockchain',i:'⛓️',d:'Web3'},
+  {v:'Game Development',i:'🎮',d:'Unity/Unreal'}
+];
+return `<div class="max-w-2xl mx-auto p-4 md:p-6 mt-4 fade-in">
+<div class="text-center mb-6">
+  <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-brand-500/30 text-brand-500 text-xs mb-3">🤖 7 AI Agents Working Together</div>
+  <h1 class="text-2xl md:text-3xl font-bold gradient-text">Create Your Roadmap</h1>
+  <p class="text-slate-400 text-xs mt-2">Tell us about your goals and we'll build a personalized plan</p>
+</div>
+
+<div class="card p-5 md:p-6 fade-in-1">
+  <!-- Career Grid -->
+  <div class="mb-5">
+    <label class="text-slate-300 text-xs font-medium block mb-2.5">🎯 ${t('interest')}</label>
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${careerData.map(c=>`
+      <div class="career-card rounded-lg p-3 text-center cursor-pointer transition-all border" data-career="${c.v}" style="background:#1a1a2e;border-color:${state.form.interest===c.v?'#6366f1':'#2d2d3d'};${state.form.interest===c.v?'box-shadow:0 0 12px #6366f130':''}">
+        <div class="text-xl mb-1">${c.i}</div>
+        <div class="text-[11px] font-medium ${state.form.interest===c.v?'text-white':'text-slate-300'}">${c.v}</div>
+        <div class="text-[9px] mt-0.5 ${state.form.interest===c.v?'text-brand-500':'text-slate-500'}">${c.d}</div>
+      </div>`).join('')}</div>
+  </div>
+
+  <!-- Level -->
+  <div class="mb-5">
+    <label class="text-slate-300 text-xs font-medium block mb-2.5">📊 ${t('level')}</label>
+    <div class="grid grid-cols-3 gap-2">${[{v:'beginner',l:'Beginner',i:'🌱',c:'#10b981',d:'New to this'},{v:'intermediate',l:'Intermediate',i:'⚡',c:'#f59e0b',d:'Some experience'},{v:'advanced',l:'Advanced',i:'🔥',c:'#ef4444',d:'Going deeper'}].map(x=>`
+      <div class="level-card rounded-xl p-3 text-center cursor-pointer transition-all border" data-level="${x.v}" style="background:#1a1a2e;border-color:${state.form.level===x.v?x.c:'#2d2d3d'};${state.form.level===x.v?`box-shadow:0 0 12px ${x.c}30`:''}">
+        <div class="text-xl">${x.i}</div>
+        <div class="text-[11px] mt-1 ${state.form.level===x.v?'text-white font-semibold':'text-slate-400'}">${x.l}</div>
+        <div class="text-[9px] mt-0.5 ${state.form.level===x.v?'text-slate-300':'text-slate-500'}">${x.d}</div>
+      </div>`).join('')}</div>
+  </div>
+
+  <!-- Goal -->
+  <div class="mb-6">
+    <label class="text-slate-300 text-xs font-medium block mb-2.5">🚀 ${t('goal')}</label>
+    <select id="fGoal" class="input-field">${GOALS.map(g=>`<option ${state.form.goal===g?'selected':''}>${g}</option>`).join('')}</select>
+  </div>
+
+  ${state.error?`<div class="mb-3 p-3 rounded-lg bg-red-500/5 border border-red-500/20 flex items-start gap-2"><span class="text-red-400 text-sm">⚠️</span><p class="text-red-400 text-xs flex-1">${state.error}</p></div>`:''}
+
+  <button id="genBtn" class="w-full btn-primary py-3 rounded-xl text-sm">${t('generate')} 🚀</button>
+  <button id="quizBtn" class="w-full mt-2.5 btn-ghost py-2.5 rounded-xl text-xs">🧠 Take Skill Assessment First (2 min)</button>
+</div>
+
+<div class="grid grid-cols-3 gap-3 mt-5 fade-in-2">
+  <div class="text-center"><div class="text-lg mb-1">⚡</div><p class="text-[10px] text-slate-400">~20 sec generation</p></div>
+  <div class="text-center"><div class="text-lg mb-1">🎯</div><p class="text-[10px] text-slate-400">Personalized for you</p></div>
+  <div class="text-center"><div class="text-lg mb-1">📄</div><p class="text-[10px] text-slate-400">PDF export ready</p></div>
+</div>
+</div>`}
+
+// ============ QUIZ VIEW ============
+function viewQuiz(){if(!state.quiz)return `<div class="flex items-center justify-center min-h-[60vh]"><div class="spinner"></div></div>`;
+const q=state.quiz.questions?.[state.quizIdx];
+if(!q){const lvl=state.quizScore<=2?'beginner':state.quizScore<=4?'intermediate':'advanced';
+return `<div class="max-w-md mx-auto p-6 mt-8 fade-in"><div class="card p-8 text-center">
+<p class="text-5xl mb-3">${state.quizScore>=4?'🏆':state.quizScore>=3?'⚡':'🌱'}</p>
+<h2 class="text-xl font-bold text-white mb-1">Score: ${state.quizScore}/5</h2>
+<p class="text-slate-400 text-sm mb-1">Recommended level: <span class="text-brand-500 font-semibold capitalize">${lvl}</span></p>
+<p class="text-slate-500 text-xs mb-5">Your roadmap will be tailored to this level</p>
+<button onclick="state.form.level='${lvl}';state.page='form';render()" class="btn-primary px-6 py-2.5 rounded-xl text-sm">Continue →</button></div></div>`}
+return `<div class="max-w-md mx-auto p-4 md:p-6 mt-4 fade-in"><div class="card p-6">
+<div class="flex justify-between items-center mb-4"><span class="text-xs text-slate-400">Question ${state.quizIdx+1}/5</span>
+<div class="w-24 h-1.5 rounded-full bg-slate-800"><div class="h-1.5 rounded-full bg-brand-500 progress-fill" style="width:${(state.quizIdx+1)*20}%"></div></div></div>
+<h3 class="text-sm font-semibold text-white mb-4 leading-relaxed">${q.question}</h3>
+<div class="space-y-2">${q.options.map(opt=>{const letter=opt.charAt(0);const ans=state.quizAnswers[state.quizIdx];const correct=letter===q.correct;const picked=ans===letter;
+let cls='border-slate-700/50 hover:border-slate-600';if(ans){if(correct)cls='border-emerald-500/50 bg-emerald-500/5';else if(picked)cls='border-red-500/50 bg-red-500/5'}
+return `<button class="quiz-opt w-full text-left p-3 rounded-xl border text-xs transition ${cls} ${ans?'pointer-events-none':''}" data-letter="${letter}"><span class="${ans&&correct?'text-emerald-300':ans&&picked?'text-red-300':'text-slate-300'}">${opt}</span></button>`}).join('')}</div>
+${state.quizAnswers[state.quizIdx]?`<div class="mt-3 p-3 rounded-lg bg-brand-500/5 border border-brand-500/20"><p class="text-xs text-brand-100">💡 ${q.explanation}</p></div>
+<button onclick="state.quizIdx++;render()" class="w-full mt-3 btn-primary py-2.5 rounded-xl text-xs">${state.quizIdx<4?'Next →':'See Results'}</button>`:''}</div></div>`}
+// ============ RESUME VIEW ============
+function viewResume(){if(!state.resume)return `<div class="flex items-center justify-center min-h-[60vh]"><div class="text-center"><div class="spinner mx-auto mb-4"></div><p class="text-slate-400 text-xs">AI is crafting your resume...</p></div></div>`;
+const r=state.resume;return `<div class="max-w-3xl mx-auto p-4 md:p-6 mt-4 fade-in">
+<div class="flex justify-between items-center mb-5"><h1 class="text-lg font-bold gradient-text">📝 AI Resume Builder</h1><button data-nav="dashboard" class="btn-ghost px-3 py-1.5 rounded-lg text-xs">← Back</button></div>
+<div class="card p-4 mb-3 flex justify-between items-center"><span class="text-xs text-slate-300">ATS Compatibility Score</span>
+<div class="flex items-center gap-2"><div class="w-20 h-2 rounded-full bg-slate-800"><div class="h-2 rounded-full progress-fill" style="width:${r.ats_score}%;background:${r.ats_score>=80?'#10b981':'#f59e0b'}"></div></div><span class="text-sm font-bold" style="color:${r.ats_score>=80?'#10b981':'#f59e0b'}">${r.ats_score}%</span></div></div>
+<div class="card p-5 mb-3"><h3 class="text-xs font-semibold text-slate-300 uppercase tracking-wide mb-2">Professional Summary</h3><p class="text-slate-200 text-sm leading-relaxed">${r.summary}</p></div>
+<div class="card p-5 mb-3"><h3 class="text-xs font-semibold text-slate-300 uppercase tracking-wide mb-2">Technical Skills</h3><div class="flex flex-wrap gap-1.5">${(r.skills_section||[]).map(s=>`<span class="px-2.5 py-1 rounded-md text-xs bg-brand-500/10 text-brand-500 border border-brand-500/20">${s}</span>`).join('')}</div></div>
+<div class="card p-5 mb-3"><h3 class="text-xs font-semibold text-slate-300 uppercase tracking-wide mb-2">Portfolio Projects</h3><div class="space-y-2">${(r.suggested_projects||[]).map(p=>`<div class="p-3 rounded-lg bg-surface-2 border border-slate-800"><p class="text-white text-sm font-medium">${p.title}</p><p class="text-slate-400 text-xs mt-0.5">${p.description}</p><p class="text-brand-500 text-[10px] mt-1">${p.tech_used}</p></div>`).join('')}</div></div>
+<div class="card p-5"><h3 class="text-xs font-semibold text-slate-300 uppercase tracking-wide mb-2">ATS Keywords</h3><div class="flex flex-wrap gap-1.5">${(r.keywords||[]).map(k=>`<span class="px-2 py-0.5 rounded text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">${k}</span>`).join('')}</div></div></div>`}
+
+// ============ RESULTS VIEW ============
+function viewResults(){
+const tabs=[t('roadmap'),t('resources'),t('projects'),t('interview'),t('weekly'),t('salary'),t('career')];
+const icons=['📍','📚','💻','🎯','📅','💰','🗺️'];
+let content='';
+switch(state.tab){case 0:content=tabRoadmap();break;case 1:content=tabResources();break;case 2:content=tabProjects();break;case 3:content=tabInterview();break;case 4:content=tabWeekly();break;case 5:content=tabSalary();break;default:content=tabCareer()}
+const p=state.roadmap?.user_profile||{};
+const ico={'AI':'🤖','Web Development':'🌐','Data Science':'📊','Cybersecurity':'🔒','Cloud Computing':'☁️','Mobile Development':'📱','Blockchain':'⛓️','Game Development':'🎮'}[p.interest]||'🎯';
+const pct=Storage.getCompletionPct(state.roadmap);
+const bc=pct<30?'#ef4444':pct<60?'#f59e0b':'#10b981';
+
+return `<div class="max-w-5xl mx-auto p-4 md:p-6 fade-in">
+<!-- Hero Header -->
+<div class="card p-5 md:p-6 mb-5 fade-in" style="background:linear-gradient(135deg,#12121a 0%,#1a1a2e 100%);border:1px solid #2d2d3d">
+  <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+    <div class="flex items-center gap-4 flex-1 min-w-0">
+      <div class="w-14 h-14 md:w-16 md:h-16 rounded-2xl flex items-center justify-center shrink-0" style="background:linear-gradient(135deg,#6366f120,#8b5cf620);border:1px solid #6366f140">
+        <span class="text-2xl md:text-3xl">${ico}</span>
+      </div>
+      <div class="min-w-0 flex-1">
+        <h1 class="text-lg md:text-xl font-bold text-white">${p.interest} Roadmap</h1>
+        <div class="flex gap-1.5 mt-1.5 flex-wrap">
+          <span class="px-2 py-0.5 rounded text-[10px]" style="background:rgba(99,102,241,.15);color:#a5b4fc">${p.level}</span>
+          <span class="px-2 py-0.5 rounded text-[10px]" style="background:rgba(16,185,129,.15);color:#6ee7b7">${p.goal}</span>
+        </div>
+      </div>
+    </div>
+    <div class="flex items-center gap-3 w-full md:w-auto">
+      <div class="flex-1 md:w-48">
+        <div class="flex justify-between text-[10px] mb-1"><span class="text-slate-400">Overall Progress</span><span class="font-semibold" style="color:${bc}">${pct}%</span></div>
+        <div class="w-full h-1.5 rounded-full bg-slate-800"><div class="h-1.5 rounded-full progress-fill" style="width:${pct}%;background:${bc}"></div></div>
+      </div>
+      <button onclick="exportPDF()" class="btn-primary px-3.5 py-2 rounded-lg text-xs whitespace-nowrap">📄 PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- Tabs -->
+<div class="flex gap-1 mb-5 overflow-x-auto pb-2 fade-in-1" style="scrollbar-width:none">
+  ${tabs.map((tt,i)=>`<button class="tab-btn px-3.5 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition cursor-pointer ${state.tab===i?'tab-active':'tab-inactive'}" data-tab="${i}">${icons[i]} ${tt}</button>`).join('')}
+</div>
+
+<div class="fade-in-2">${content}</div>
+
+<div class="flex justify-center mt-8">
+  <button data-nav="dashboard" class="btn-ghost px-5 py-2.5 rounded-xl text-xs">← Back to ${t('dashboard')}</button>
+</div>
+
+<footer class="text-center mt-8 pt-5 border-t border-slate-800/50">
+  <p class="gradient-text text-xs font-semibold">Built with ❤️ by Naeem Ullah</p>
+  <p class="text-slate-600 text-[10px] mt-1">Kirothon 2025 • Powered by Groq AI + LLaMA 3.3</p>
+</footer></div>`}
+// ============ TAB CONTENT ============
+function tabRoadmap(){const phases=state.roadmap?.roadmap?.phases||[];const prog=Storage.getProgress();const skills=Storage.getSkills(state.roadmap);const done=skills.filter(s=>prog[s.id]).length;const total=skills.length;const pct=total?Math.round(done/total*100):0;const bc=pct<30?'#ef4444':pct<60?'#f59e0b':'#10b981';
+let badges=[];if(done>=1)badges.push('🌱 Started');if(pct>=50)badges.push('⚡ Halfway');if(pct>=100)badges.push('🏆 Complete');
+const colors=['#6366f1','#8b5cf6','#10b981'];
+return `<div class="card p-4 mb-5"><div class="flex justify-between items-center mb-2"><span class="text-xs text-slate-300">${done}/${total} ${t('skills')}</span><span class="text-xs font-semibold" style="color:${bc}">${pct}%</span></div>
+<div class="w-full h-2 rounded-full bg-slate-800"><div class="h-2 rounded-full progress-fill" style="width:${pct}%;background:${bc}"></div></div>
+${badges.length?`<div class="flex gap-1.5 mt-2">${badges.map(b=>`<span class="px-2 py-0.5 rounded-full text-[10px] border border-slate-700 bg-surface-2">${b}</span>`).join('')}</div>`:''}</div>
+<div class="space-y-4">${phases.map((ph,pi)=>{const c=colors[pi]||colors[0];return `<div class="card p-5 border-l-[3px] fade-in-${Math.min(pi+1,3)}" style="border-left-color:${c}">
+<div class="flex justify-between items-center mb-3"><div class="flex items-center gap-2"><span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold text-white" style="background:${c}">${ph.phase}</span><h3 class="font-semibold text-white text-sm">${ph.title}</h3></div><span class="text-[10px] text-slate-400 px-2 py-0.5 rounded border border-slate-700">${ph.duration}</span></div>
+<div class="space-y-1 mb-3">${(ph.skills||[]).map((sk,si)=>{const sid=`${pi}_${si}`;const chk=prog[sid];return `<label class="flex items-center gap-2 p-1.5 rounded-lg cursor-pointer hover:bg-white/[.02] transition"><input type="checkbox" class="skill-cb accent-emerald-500 w-3.5 h-3.5" data-id="${sid}" ${chk?'checked':''}/><span class="text-xs ${chk?'text-emerald-400 line-through':'text-slate-300'}">${sk}</span></label>`}).join('')}</div>
+<p class="text-slate-400 text-xs flex items-center gap-1"><span>✨</span>${ph.milestone}</p></div>`}).join('')}</div>`}
+
+function tabResources(){const r=state.roadmap?.resources||{};const pc={'YouTube':'#ef4444','Coursera':'#3b82f6','freeCodeCamp':'#10b981','Udemy':'#a855f7','Microsoft Learn':'#f59e0b','Microsoft':'#3b82f6'};
+return `<div class="space-y-6"><div><h3 class="text-sm font-semibold text-white mb-3">Free Resources</h3><div class="space-y-2">${(r.free_resources||[]).map(res=>{const c=pc[res.platform]||'#6366f1';return `<a href="${res.url||'#'}" target="_blank" rel="noopener noreferrer" class="card block p-3.5 border-l-[3px] hover:border-brand-500/50" style="border-left-color:${c}"><div class="flex justify-between items-center"><div><p class="text-white text-sm">${res.name}</p><p class="text-xs mt-0.5" style="color:${c}">${res.platform} ↗</p></div><span class="text-slate-400 text-[10px]">${res.duration}</span></div></a>`}).join('')}</div></div>
+<div><h3 class="text-sm font-semibold text-white mb-3">Certifications</h3><div class="space-y-2">${(r.certifications||[]).map(c=>`<a href="${c.url||'#'}" target="_blank" rel="noopener noreferrer" class="card block p-3.5 hover:border-emerald-500/30"><div class="flex justify-between items-center"><div><p class="text-white text-sm">${c.name}</p><p class="text-blue-400 text-xs mt-0.5">${c.provider} ↗</p></div><span class="px-2 py-0.5 rounded text-[10px] font-semibold ${c.cost==='Free'?'text-emerald-400 bg-emerald-500/10':'text-amber-400 bg-amber-500/10'}">${c.cost}</span></div></a>`).join('')}</div></div></div>`}
+
+function tabProjects(){const projects=state.roadmap?.projects?.projects||[];const lt={'beginner':{i:'🌱',c:'#10b981'},'intermediate':{i:'⚡',c:'#f59e0b'},'advanced':{i:'🔥',c:'#ef4444'}};
+return `<div class="space-y-3">${projects.map(pr=>{const t=lt[pr.level]||lt.beginner;return `<div class="card p-5 border-l-[3px]" style="border-left-color:${t.c}">
+<div class="flex justify-between items-center mb-2"><div class="flex items-center gap-2"><span>${t.i}</span><h3 class="font-semibold text-white text-sm">${pr.title}</h3></div><span class="px-2 py-0.5 rounded text-[10px] font-semibold capitalize" style="color:${t.c};background:${t.c}15">${pr.level}</span></div>
+<p class="text-slate-400 text-xs mb-2">${pr.description}</p>
+<div class="flex flex-wrap gap-1 mb-2">${(pr.skills_used||[]).map(s=>`<span class="px-2 py-0.5 rounded text-[10px]" style="background:${t.c}10;color:${t.c};border:1px solid ${t.c}25">${s}</span>`).join('')}</div>
+<p class="text-[10px]" style="color:${t.c}">⏱ ${pr.estimated_time}</p></div>`}).join('')}</div>`}
+function tabInterview(){const iv=state.roadmap?.interview||{};const cc={'Technical':'#6366f1','Behavioral':'#8b5cf6','HR':'#10b981'};
+return `<div class="space-y-3">
+${iv.role?`<div class="card p-4 mb-2"><p class="text-xs text-slate-300">Target Role: <span class="text-brand-500 font-semibold">${iv.role}</span></p>
+${iv.tips?`<div class="flex flex-wrap gap-1 mt-2">${iv.tips.map(t=>`<span class="px-2 py-0.5 rounded text-[10px] bg-brand-500/10 text-brand-500 border border-brand-500/20">💡 ${t}</span>`).join('')}</div>`:''}</div>`:''}
+${(iv.questions||[]).map((q,i)=>{const c=cc[q.category]||'#6366f1';return `<div class="card p-4 border-l-[3px]" style="border-left-color:${c}">
+<div class="flex justify-between items-center mb-2"><span class="px-2 py-0.5 rounded text-[10px] font-semibold" style="color:${c};background:${c}15">${q.category}</span><span class="text-slate-500 text-[10px]">#${i+1}</span></div>
+<p class="text-white text-sm mb-2">${q.question}</p>
+<details class="mb-1"><summary class="text-[10px] text-slate-400 cursor-pointer hover:text-brand-500 transition">💡 Show hint</summary><p class="text-xs text-brand-100 mt-1 pl-3 border-l border-brand-500/30">${q.hint}</p></details>
+<details><summary class="text-[10px] text-slate-400 cursor-pointer hover:text-emerald-400 transition">✅ Show answer</summary><p class="text-xs text-emerald-300 mt-1 pl-3 border-l border-emerald-500/30">${q.sample_answer}</p></details></div>`}).join('')}</div>`}
+
+function tabWeekly(){const wp=state.roadmap?.weekly_plan||{};const weeks=wp.weeks||[];const w=weeks[state.weekIdx];
+const dc={'Monday':'#6366f1','Tuesday':'#8b5cf6','Wednesday':'#ec4899','Thursday':'#f59e0b','Friday':'#10b981','Saturday':'#06b6d4','Sunday':'#64748b'};
+return `<div>
+<div class="flex gap-1.5 mb-4 overflow-x-auto pb-1">${weeks.map((wk,i)=>`<button onclick="state.weekIdx=${i};render()" class="px-3 py-1.5 rounded-lg text-xs whitespace-nowrap cursor-pointer transition ${state.weekIdx===i?'tab-active':'tab-inactive border border-slate-700'}">W${wk.week}</button>`).join('')}</div>
+${w?`<div class="card p-4 mb-4"><h3 class="text-sm font-semibold text-white">${w.theme}</h3><p class="text-brand-500 text-xs mt-0.5">🎯 ${w.weekly_goal}</p></div>
+<div class="space-y-2">${(w.daily_tasks||[]).map(d=>{const c=dc[d.day]||'#6366f1';return `<div class="card p-3 border-l-[3px]" style="border-left-color:${c}"><div class="flex justify-between items-center"><div><p class="text-white text-sm font-medium">${d.day}</p><p class="text-slate-400 text-xs mt-0.5">${d.task}</p></div><span class="px-2 py-0.5 rounded text-[10px] shrink-0" style="background:${c}15;color:${c}">${d.duration}</span></div></div>`}).join('')}</div>`:'<p class="text-slate-400 text-center py-8 text-sm">No weekly plan available</p>'}</div>`}
+
+function tabSalary(){const s=state.roadmap?.salary||{};
+return `<div class="space-y-3">
+${s.market_trend?`<div class="card p-4"><p class="text-sm text-brand-500 font-medium">📈 ${s.market_trend}</p>
+<div class="flex flex-wrap gap-1 mt-2">${(s.top_skills_for_salary||[]).map(sk=>`<span class="px-2 py-0.5 rounded text-[10px] bg-amber-500/10 text-amber-400 border border-amber-500/20">${sk}</span>`).join('')}</div></div>`:''}
+${(s.roles||[]).map(r=>`<div class="card p-5"><div class="flex justify-between items-center mb-3"><h3 class="font-semibold text-white text-sm">${r.title}</h3><span class="text-slate-400 text-[10px]">${r.experience}</span></div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-2 mb-3">
+<div class="p-2.5 rounded-lg bg-emerald-500/5 border border-emerald-500/20 text-center"><p class="text-emerald-400 text-xs font-semibold">${r.pakistan_salary}</p><p class="text-slate-500 text-[10px]">🇵🇰 Pakistan</p></div>
+<div class="p-2.5 rounded-lg bg-brand-500/5 border border-brand-500/20 text-center"><p class="text-brand-500 text-xs font-semibold">${r.remote_salary}</p><p class="text-slate-500 text-[10px]">🌍 Remote</p></div>
+<div class="p-2.5 rounded-lg bg-purple-500/5 border border-purple-500/20 text-center"><p class="text-purple-400 text-xs font-semibold">${r.freelance_rate}</p><p class="text-slate-500 text-[10px]">💼 Freelance</p></div></div>
+<div class="flex flex-wrap gap-1">${(r.top_companies||[]).map(c=>`<span class="px-2 py-0.5 rounded text-[10px] text-slate-300 border border-slate-700">${c}</span>`).join('')}</div></div>`).join('')}</div>`}
+
+function tabCareer(){const phases=state.roadmap?.roadmap?.phases||[];const si=[{i:'🌱',t:'Foundation',d:'Build core skills',c:'#10b981'},{i:'🚀',t:'Growth',d:'Level up',c:'#8b5cf6'},{i:'💼',t:'Career Ready',d:'Industry prepared',c:'#6366f1'}];
+return `<div class="space-y-3">${phases.map((ph,i)=>{const s=si[i]||si[0];return `<div class="card p-5 border-l-[3px]" style="border-left-color:${s.c}">
+<div class="flex items-center gap-3 mb-2"><div class="w-10 h-10 rounded-lg flex items-center justify-center text-lg" style="background:${s.c}15">${s.i}</div>
+<div><h3 class="font-semibold text-white text-sm">${s.t}</h3><p class="text-[10px]" style="color:${s.c}">${ph.duration} • ${s.d}</p></div></div>
+<p class="text-slate-300 text-xs mb-1"><strong>Skills:</strong> ${(ph.skills||[]).join(', ')}</p>
+<p class="text-slate-400 text-xs">✨ ${ph.milestone}</p></div>`}).join('')}</div>`}
+// ============ EVENT BINDING ============
+function bind(){
+  // Navigation
+  document.querySelectorAll('[data-nav]').forEach(el=>{el.onclick=()=>{state.page=el.dataset.nav;state.error='';render()}});
+  document.querySelectorAll('[data-action]').forEach(el=>{
+    el.onclick=()=>{
+      if(el.dataset.action==='logout'){user=null;localStorage.removeItem('user');state.page='auth';render()}
+      else if(el.dataset.action==='lang'){lang=lang==='en'?'ur':'en';localStorage.setItem('lang',lang);render()}
+      else if(el.dataset.action==='resume'){doResume()}
+    }
+  });
+  // Auth
+  document.querySelectorAll('[data-auth]').forEach(el=>{el.onclick=()=>{state.authMode=el.dataset.auth;render()}});
+  document.getElementById('authSubmit')?.addEventListener('click',doAuth);
+  // Form
+  document.getElementById('fInterest')&&(document.getElementById('fInterest').onchange=e=>{state.form.interest=e.target.value});
+  document.getElementById('fGoal')&&(document.getElementById('fGoal').onchange=e=>{state.form.goal=e.target.value});
+  document.querySelectorAll('.career-card').forEach(c=>{c.onclick=()=>{state.form.interest=c.dataset.career;render()}});
+  document.querySelectorAll('.level-card').forEach(c=>{c.onclick=()=>{state.form.level=c.dataset.level;render()}});
+  document.getElementById('genBtn')?.addEventListener('click',doGenerate);
+  document.getElementById('quizBtn')?.addEventListener('click',doQuiz);
+  // Tabs
+  document.querySelectorAll('.tab-btn').forEach(b=>{b.onclick=()=>{state.tab=parseInt(b.dataset.tab);render()}});
+  // Skills
+  document.querySelectorAll('.skill-cb').forEach(cb=>{cb.onchange=()=>{Storage.saveProgress(cb.dataset.id,cb.checked);render()}});
+  // Quiz options
+  document.querySelectorAll('.quiz-opt').forEach(b=>{b.onclick=()=>{const l=b.dataset.letter;state.quizAnswers[state.quizIdx]=l;if(l===state.quiz.questions[state.quizIdx].correct)state.quizScore++;render()}});
+  // Dashboard view/delete
+  document.querySelectorAll('[data-view]').forEach(b=>{b.onclick=()=>{const id=parseInt(b.dataset.view);const rm=Storage.getRoadmaps().find(r=>r.id===id);if(rm){state.roadmap=rm;state.page='results';state.tab=0;render()}}});
+  document.querySelectorAll('[data-del]').forEach(b=>{b.onclick=()=>{Storage.deleteRoadmap(parseInt(b.dataset.del));render()}});
+  // Enter key on auth
+  document.querySelectorAll('#aEmail,#aPass,#aName').forEach(el=>{if(el)el.onkeydown=e=>{if(e.key==='Enter')doAuth()}});
+}
+
+// ============ ACTIONS ============
+function doAuth(){
+  const email=document.getElementById('aEmail')?.value?.trim();
+  const pass=document.getElementById('aPass')?.value?.trim();
+  const err=document.getElementById('aErr');
+  if(!email||!pass){err.textContent='Please fill all fields';err.classList.remove('hidden');return}
+  if(state.authMode==='signup'){
+    const name=document.getElementById('aName')?.value?.trim();
+    if(!name){err.textContent='Please enter your name';err.classList.remove('hidden');return}
+    if(pass.length<4){err.textContent='Password must be at least 4 characters';err.classList.remove('hidden');return}
+    user={name,email,password:pass};localStorage.setItem(`user_${email}`,JSON.stringify(user));localStorage.setItem('user',JSON.stringify(user));state.page='dashboard';render()
+  }else{
+    const stored=JSON.parse(localStorage.getItem(`user_${email}`)||'null');
+    if(!stored||stored.password!==pass){err.textContent='Invalid credentials';err.classList.remove('hidden');return}
+    user=stored;localStorage.setItem('user',JSON.stringify(user));state.page='dashboard';render()
+  }
+}
+
+async function doGenerate(){
+  state.page='loading';state.loadStep=0;state.error='';render();
+  const si=setInterval(()=>{if(state.loadStep<6){state.loadStep++;render()}},2500);
+  try{
+    const r=await fetch('/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(state.form)});
+    if(!r.ok)throw new Error(`Server error: ${r.status}`);
+    const d=await r.json();clearInterval(si);
+    if(d.success){state.roadmap=d;Storage.saveRoadmap(d);state.page='results';state.tab=0}
+    else{state.error=d.error||'Generation failed. Please try again.';state.page='form'}
+  }catch(e){clearInterval(si);state.error='Could not connect to server. Please ensure the backend is running.';state.page='form'}
+  render();
+}
+
+async function doQuiz(){
+  state.page='quiz';state.quiz=null;state.quizIdx=0;state.quizScore=0;state.quizAnswers=[];render();
+  try{const r=await fetch('/quiz',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({interest:state.form.interest})});
+  const d=await r.json();if(d.success)state.quiz=d.quiz;else{state.error=d.error;state.page='form'}}
+  catch(e){state.error='Quiz failed to load';state.page='form'}render();
+}
+
+async function doResume(){
+  state.page='resume';state.resume=null;render();
+  try{const r=await fetch('/resume',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...state.form,name:user?.name||'User'})});
+  const d=await r.json();if(d.success)state.resume=d.resume;else{state.error=d.error;state.page='dashboard'}}
+  catch(e){state.error='Resume generation failed';state.page='dashboard'}render();
+}
+
+// ============ INIT ============
+render();
+</script>
+</body>
+</html>
