@@ -193,6 +193,27 @@ python -m uvicorn main:app --reload --host 0.0.0.0 --port 8000
 
 ## 📸 Screenshots
 
+### Login & Sign Up
+![Auth Page](screenshots/1-auth.png)
+
+### Dashboard
+*Personal greeting, stats cards, and roadmap history*
+![Dashboard](screenshots/2-dashboard.png)
+
+### Career Selection Form
+*Visual career grid with 8 paths and skill level selection*
+![Form](screenshots/3-form.png)
+
+### AI Loading Screen
+*7 specialized agents working together in real-time*
+![Loading](screenshots/4-loading.png)
+
+### Career Roadmap Results
+*Personalized timeline with skills, milestones, and progress tracking*
+![Results](screenshots/5-results.png)
+
+---
+
 ### Landing Page
 - Dark themed with animated gradient orbs
 - AI-Powered Career Guidance badge
